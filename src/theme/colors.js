@@ -76,6 +76,10 @@ export const COLORS = {
   amber600: '#D97706',
   amber800: '#92400E',
 
+  violet50: '#F5F3FF',
+  violet600: '#7C3AED',
+  violet700: '#6D28D9',
+
   pageBackground: '#F4F5F7',
   appBackground: '#F4F5F7',
   authBackground: '#F5F5F5',

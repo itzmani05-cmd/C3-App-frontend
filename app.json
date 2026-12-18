@@ -62,7 +62,7 @@
       "expo-status-bar",
       "expo-secure-store"
     ],
-    "runtimeVersion": "1.0.1",
+    "runtimeVersion": "1.0.2",
     "updates": {
       "url": "https://u.expo.dev/88529227-82c2-4fe7-854a-fbfed1a9c8ac"
     },

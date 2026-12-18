@@ -1,5 +1,5 @@
 import React from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import { View } from 'react-native';
 import { Award, BookOpen, Lock } from '../../icons';
 import AppText from '../ui/AppText';
 import IconTile from '../ui/IconTile';
@@ -10,23 +10,6 @@ import { questionCountLabel } from '../../utils/practiceSession';
 import { COLORS, SHADOWS, tw } from '../../theme';
 
 const PASS_MARK = 80;
-
-function PracticeButton({ onPress }) {
-  return (
-    <TouchableOpacity
-      onPress={onPress}
-      activeOpacity={0.8}
-      hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
-      accessibilityRole="button"
-      accessibilityLabel="Practice questions"
-      style={tw`py-1 px-2.5 mr-2 rounded-md border border-brand-100 bg-brand-50`}
-    >
-      <AppText variant="bold" style={tw`text-brand-700 text-xs`}>
-        Practice
-      </AppText>
-    </TouchableOpacity>
-  );
-}
 
 // "85%" once a lesson has been attempted, with a medal when it is mastered.
 function BestScore({ lesson }) {
@@ -44,7 +27,7 @@ function BestScore({ lesson }) {
   );
 }
 
-function SubtopicRow({ subtopic, onPress, onPractice }) {
+function SubtopicRow({ subtopic, onPress }) {
   const unlocked = !!subtopic?.isUnlocked;
   const countLabel = questionCountLabel(subtopic);
 
@@ -66,13 +49,12 @@ function SubtopicRow({ subtopic, onPress, onPractice }) {
         ) : null}
       </View>
       <BestScore lesson={subtopic} />
-      <PracticeButton onPress={onPractice} />
       <StatusPill status={lessonStatus(subtopic)} />
     </PressableScale>
   );
 }
 
-export default function TopicItem({ topic, expanded, onPress, onSubtopicPress, onPractice }) {
+export default function TopicItem({ topic, expanded, onPress, onSubtopicPress }) {
   const status = !topic?.isDirectLesson && expanded ? 'Close' : lessonStatus(topic);
   const unlocked = !!topic?.isUnlocked;
   const { total, cleared } = topicProgress(topic);
@@ -100,12 +82,11 @@ export default function TopicItem({ topic, expanded, onPress, onSubtopicPress, o
           </AppText>
           <AppText variant="medium" type="small" style={tw`mt-0.5 text-slate-500`}>
             {topic?.isDirectLesson
-              ? questionCountLabel(topic) || 'Direct quiz'
+              ? questionCountLabel(topic) || 'Practice questions'
               : [`${cleared} of ${total} lessons done`, questionCountLabel(topic)].filter(Boolean).join(' · ')}
           </AppText>
         </View>
         {topic?.isDirectLesson ? <BestScore lesson={topic} /> : null}
-        {topic?.isDirectLesson ? <PracticeButton onPress={() => onPractice(topic)} /> : null}
         <StatusPill status={status} />
       </PressableScale>
 
@@ -115,7 +96,6 @@ export default function TopicItem({ topic, expanded, onPress, onSubtopicPress, o
               key={subtopic._id}
               subtopic={subtopic}
               onPress={() => onSubtopicPress(topic, subtopic)}
-              onPractice={() => onPractice(topic, subtopic)}
             />
           ))
         : null}

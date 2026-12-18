@@ -10,6 +10,7 @@ import ErrorState from '../components/ui/ErrorState';
 import ProgressBar from '../components/ui/ProgressBar';
 import { QuestionSkeleton } from '../components/ui/Skeletons';
 import ScientificCalculator from '../components/question/ScientificCalculator';
+import QuestionNumberStrip from '../components/question/QuestionNumberStrip';
 import PracticeQuestionCard, { EMPTY_PRACTICE_STATE } from '../components/quiz/PracticeQuestionCard';
 import ScoreRing from '../components/result/ScoreRing';
 import useBookmarks from '../hooks/useBookmarks';
@@ -325,9 +326,19 @@ export default function PracticeScreen({ route, navigation }) {
           <QuestionSkeleton style={tw`m-4`} />
         )}
 
-        <View style={[tw`flex-row px-4 pt-3 bg-white border-t border-slate-200`, { paddingBottom: insets.bottom + 12 }]}>
-          <AppButton label="Previous" tone="secondary" disabled={index === 0} onPress={() => goTo(index - 1)} style={tw`flex-1 mr-3`} />
-          <AppButton label={isLast ? 'Finish' : 'Next'} disabled={!question} onPress={() => (isLast ? finish() : goTo(index + 1))} style={tw`flex-1`} />
+        <View style={[tw`bg-white border-t border-slate-200`, { paddingBottom: insets.bottom + 12 }]}>
+          <View style={tw`flex-row px-4 pt-3`}>
+            <AppButton label="Previous" tone="secondary" disabled={index === 0} onPress={() => goTo(index - 1)} style={tw`flex-1 mr-3`} />
+            <AppButton label={isLast ? 'Finish' : 'Next'} disabled={!question} onPress={() => (isLast ? finish() : goTo(index + 1))} style={tw`flex-1`} />
+          </View>
+          {total > 1 ? (
+            <QuestionNumberStrip
+              total={total}
+              current={index}
+              isBookmarked={(at) => Boolean(items[at]) && bookmarks.isBookmarked(items[at]._id)}
+              onSelect={(at) => at !== index && goTo(at)}
+            />
+          ) : null}
         </View>
       </>
     );

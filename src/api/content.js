@@ -80,12 +80,12 @@ async function buildUnitFromContent(unitId, unitName) {
       const subtopics = await getSubtopics(topic._id);
       return {
         ...topic,
-        isUnlocked: index === 0,
+        isUnlocked: true,
         isCleared: false,
         isDirectLesson: subtopics.length === 0,
-        subtopics: subtopics.map((subtopic, subIndex) => ({
+        subtopics: subtopics.map((subtopic) => ({
           ...subtopic,
-          isUnlocked: index === 0 && subIndex === 0,
+          isUnlocked: true,
           isCleared: false,
         })),
       };

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, FlatList } from 'react-native';
+import { FlatList } from 'react-native';
 import AppText from '../components/ui/AppText';
 import Screen from '../components/ui/Screen';
 import { ListSkeleton } from '../components/ui/Skeletons';
@@ -22,34 +22,7 @@ export default function TopicsScreen({ route, navigation }) {
   const currentUnitName = unit?.name || unitName || 'Unit';
   const topics = Array.isArray(unit?.topics) ? unit.topics : [];
 
-  const openQuiz = (params) => navigation.navigate('QuestionsScreen', { ...params, unitName: currentUnitName });
-
-  const handleTopicPress = (topic) => {
-    if (!topic?.isUnlocked) {
-      Alert.alert('Topic locked', 'Complete the previous lesson to unlock this topic.');
-      return;
-    }
-    if (topic?.isDirectLesson) {
-      // A lesson that only has practice questions has no quiz to open, so go straight to practice.
-      if (topic.quizQuestionCount === 0 && topic.questionCount > 0) {
-        handlePractice(topic);
-        return;
-      }
-      openQuiz({ topicId: topic._id, topicName: topic.name });
-      return;
-    }
-    const topicKey = String(topic._id);
-    setExpandedTopicId((prev) => (prev === topicKey ? null : topicKey));
-  };
-
-  const handleSubtopicPress = (topic, subtopic) => {
-    if (!subtopic?.isUnlocked) {
-      Alert.alert('Lesson locked', 'Complete the previous lesson to unlock this lesson.');
-      return;
-    }
-    openQuiz({ topicId: topic._id, topicName: topic.name, subtopicId: subtopic._id, subtopicName: subtopic.name });
-  };
-
+  // Lessons open straight into their practice questions; there is no quiz step in the Learn flow.
   const handlePractice = (topic, subtopic) =>
     navigation.navigate('PracticeScreen', {
       topicId: topic._id,
@@ -57,6 +30,17 @@ export default function TopicsScreen({ route, navigation }) {
       subtopicId: subtopic?._id,
       subtopicName: subtopic?.name,
     });
+
+  const handleTopicPress = (topic) => {
+    if (topic?.isDirectLesson) {
+      handlePractice(topic);
+      return;
+    }
+    const topicKey = String(topic._id);
+    setExpandedTopicId((prev) => (prev === topicKey ? null : topicKey));
+  };
+
+  const handleSubtopicPress = (topic, subtopic) => handlePractice(topic, subtopic);
 
   return (
     <Screen title={currentUnitName} onBack={navigation.goBack} background={COLORS.appBackground} scroll={false}>
@@ -87,7 +71,6 @@ export default function TopicsScreen({ route, navigation }) {
                 expanded={expandedTopicId === String(item._id)}
                 onPress={() => handleTopicPress(item)}
                 onSubtopicPress={handleSubtopicPress}
-                onPractice={handlePractice}
               />
             </FadeIn>
           )}

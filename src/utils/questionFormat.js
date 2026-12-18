@@ -115,13 +115,17 @@ function getNumericalAnswer(question) {
   return correctAnswer == null ? '' : String(correctAnswer).trim();
 }
 
-function isNumericalAnswerCorrect(submitted, correct) {
+function isNumericalAnswerCorrect(submitted, correct, min, max) {
   const a = String(submitted ?? '').trim();
   const b = String(correct ?? '').trim();
   if (!a || !b) return false;
 
   const numA = Number(a);
   const numB = Number(b);
+  // A question with an accepted range takes anything inside it, ends included.
+  if (Number.isFinite(numA) && typeof min === 'number' && typeof max === 'number' && min <= max) {
+    return numA >= min && numA <= max;
+  }
   if (Number.isFinite(numA) && Number.isFinite(numB)) {
     return numA === numB;
   }
@@ -269,7 +273,7 @@ export function evaluateAnswer(question, answer, correctIndex = question?.correc
   if (answerType === 'numerical') {
     const selected = String(answer?.selectedNumericalAnswer ?? '').trim();
     const answered = selected !== '';
-    return { answered, correct: answered && isNumericalAnswerCorrect(selected, question?.numericalAnswer) };
+    return { answered, correct: answered && isNumericalAnswerCorrect(selected, question?.numericalAnswer, question?.answerMin, question?.answerMax) };
   }
 
   const selected = answer?.selectedOptionIndex;
